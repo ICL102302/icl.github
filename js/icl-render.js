@@ -44,6 +44,26 @@
   }
   function doiUrl(p) { return p.doi ? 'https://doi.org/' + p.doi : '#'; }
 
+  // 중앙대 학술정보원 교외접속 주소 (https://library.cau.ac.kr/support/off-campus 의 "이용 방법 2").
+  // 학교 프록시는 doi.org 주소를 그냥 통과시키므로, 구독하는 출판사의 주소로 바꿔서 넣어야 로그인을 거칩니다.
+  // 누구나 볼 수 있는 학술지(MDPI 등)나 주소를 만들 수 없는 논문은 빈 글자를 돌려주고 DOI 로 엽니다.
+  // Elsevier 는 논문 고유번호(pii)가 필요합니다. 관리자 페이지가 DOI 를 조회할 때 함께 채웁니다.
+  var LIBRARY = 'https://library.cau.ac.kr/proxy-link?url=';
+  function publisherUrl(p) {
+    var doi = String(p.doi || ''), m = /^(10\.\d+)\/(.+)$/.exec(doi);
+    if (!m) return '';
+    switch (m[1]) {
+      case '10.1021': return 'https://pubs.acs.org/doi/' + doi;                              // ACS
+      case '10.1039': return 'https://xlink.rsc.org/?DOI=' + m[2].toLowerCase();             // RSC
+      case '10.1002': case '10.1111': return 'https://onlinelibrary.wiley.com/doi/' + doi;   // Wiley
+      case '10.1016': return p.pii ? 'https://www.sciencedirect.com/science/article/pii/' + p.pii : '';   // Elsevier
+      case '10.1007': return 'https://link.springer.com/article/' + doi;                     // Springer
+      case '10.1149': return 'https://iopscience.iop.org/article/' + doi;                    // ECS
+      default: return '';
+    }
+  }
+  function libraryUrl(p) { var u = publisherUrl(p); return u ? LIBRARY + encodeURIComponent(u) : ''; }
+
   function sortPubs(list) {
     return list.slice().sort(function (a, b) { return b.no - a.no; });
   }
@@ -61,7 +81,8 @@
   function publications(list) {
     return groupByYear(sortPubs(list)).map(function (g) {
       return '<div class="journal-item" data-year="' + esc(g.year) + '">\n' + g.items.map(function (p) {
-        var link = doiUrl(p);
+        var link = libraryUrl(p) || doiUrl(p);
+        var doi = p.doi ? ' <a href="' + esc(doiUrl(p)) + '" target="_blank" rel="noopener" class="doi-link">DOI</a>' : '';
         var cite = citation(p);
         var id = baseName(p.image || (String(p.year).slice(2) + '_' + p.no));
         var pic = p.image
@@ -77,7 +98,7 @@
           '                <h4>\n' +
           '                    <a href="' + esc(link) + '" target="_blank" class="title-link">' + cite + '</a>\n' +
           '                </h4>\n' +
-          '                <div class="smt">' + esc(p.authors) + '</div>\n' +
+          '                <div class="smt">' + esc(p.authors) + doi + '</div>\n' +
           '            </div>\n' +
           '            <div class="number-box">' + esc(p.no) + '</div>\n' +
           pic +
@@ -219,7 +240,7 @@
     PAGES: PAGES, renderPage: renderPage, replaceRegion: replaceRegion,
     publications: publications, patents: patents, people: people, gallery: gallery,
     yearOptions: yearOptions, citation: citation, sortPubs: sortPubs, esc: esc, plain: plain, richText: richText,
-    doiUrl: doiUrl, patentNumberText: patentNumberText, patentYear: patentYear, sortPatents: sortPatents
+    doiUrl: doiUrl, publisherUrl: publisherUrl, libraryUrl: libraryUrl, patentNumberText: patentNumberText, patentYear: patentYear, sortPatents: sortPatents
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.ICLRender = api;

@@ -2221,3 +2221,8 @@ body.offcanvas #fh5co-main, body.offcanvas .fh5co-nav-toggle {
 
 
 /*# sourceMappingURL=style.css.map */
+
+/* 논문 목록: 학술정보원 안내와 DOI 링크 */
+.lib-note{margin:0 0 18px;font-size:14px;color:#666}
+.doi-link{display:inline-block;margin-left:8px;padding:0 8px;border:1px solid #c9d1de;border-radius:4px;font-size:13px;line-height:22px;color:#01194C;text-decoration:none}
+.doi-link:hover{border-color:#01194C;color:#01194C;text-decoration:none}
