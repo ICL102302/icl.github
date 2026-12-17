@@ -1,2 +1,3 @@
 @echo off
-powershell -NoProfile -ExecutionPolicy Bypass -File "G:\icl.github\git_push_backup.ps1"
+powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0git_push_backup.ps1"
+pause

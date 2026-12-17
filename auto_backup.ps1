@@ -1,14 +1,12 @@
 ﻿# 홈페이지 자동 백업
-#  - 관리자 페이지(admin.html)에서 GitHub에 저장한 내용을 G:\icl.github 로 받아오고
-#  - 마지막 백업 이후 바뀐 것이 있으면 E:\icl.website 에 백업합니다 (git_push_backup 과 같은 방식).
+#  - 관리자 페이지(admin.html)에서 GitHub에 저장한 내용을 USB의 icl.github 로 받아오고
+#  - 마지막 백업 이후 바뀐 것이 있으면 icl.website 에 백업합니다 (git_push_backup 과 같은 방식).
+#  - 관리 자료(icl.admin)도 바뀐 파일만 백업합니다.
 #  - 작업 스케줄러가 하루에 한 번(매일 12:00, 그 시간에 PC가 꺼져 있었으면 켜진 뒤 바로) 조용히 실행합니다.
-#    바뀐 것이 없으면 아무것도 하지 않습니다.
-#  - G: 나 E: 가 연결되어 있지 않거나 인터넷이 안 되면 건너뛰고 다음 실행 때 다시 합니다.
+#    (auto_backup_launcher.ps1 이 USB를 찾아 이 파일을 실행합니다)
+#  - 드라이브를 찾는 방법은 icl_common.ps1 에 있습니다.
 
-$repoPath   = "G:\icl.github"
-$backupPath = "E:\icl.website"
-$logFile    = "$repoPath\backup_log.txt"
-$marker     = "$repoPath\.git\icl_last_backup"    # 마지막으로 백업한 커밋 (git_push_backup 도 같이 씀)
+. "$PSScriptRoot\icl_common.ps1"
 $noticeFile = "$repoPath\.git\icl_last_notice"    # 같은 경고를 매일 반복해서 쓰지 않기 위한 기록
 
 function Log($text) { Add-Content -Path $logFile -Value "$(Get-Date -Format 'yyyy-MM-dd HH:mm:ss') [자동] $text" }
@@ -17,13 +15,20 @@ function NoticeOnce($key, $text) {
     if ((ReadFile $noticeFile) -ne $key) { Log $text; Set-Content -Path $noticeFile -Value $key }
 }
 
-if (-not (Test-Path "$repoPath\.git")) { exit 0 }          # G: 가 연결되어 있지 않음
 Set-Location -Path $repoPath
 $ErrorActionPreference = 'Continue'
+$failed = $false
+
+$check = "$(git rev-parse HEAD 2>&1)".Trim()
+$gitOk = ($LASTEXITCODE -eq 0)
+if (-not $gitOk) {
+    NoticeOnce "git-error-$repoPath" "git이 $repoPath 폴더를 쓰지 못해 홈페이지 백업을 하지 못했습니다. install_auto_backup.bat 을 한 번 실행하세요: $check"
+    $failed = $true
+}
 
 # 1. GitHub 에 새 내용이 있는지 확인
-git fetch --quiet origin main 2>$null
-if ($LASTEXITCODE -eq 0) {
+if ($gitOk) { git fetch --quiet origin main 2>$null }
+if ($gitOk -and $LASTEXITCODE -eq 0) {
     $head   = "$(git rev-parse HEAD)".Trim()
     $remote = "$(git rev-parse origin/main)".Trim()
     if ($head -ne $remote) {
@@ -46,16 +51,34 @@ if ($LASTEXITCODE -eq 0) {
     }
 }
 
-# 2. 마지막 백업 이후 바뀐 것이 있으면 E: 에 백업
-$head = "$(git rev-parse HEAD)".Trim()
+# 2. 마지막 백업 이후 바뀐 것이 있으면 백업
+$root = Find-BackupRoot
+if (-not $root) {
+    NoticeOnce "no-backup-drive" "백업할 icl.website 폴더를 찾지 못했습니다. 백업 드라이브를 확인하세요."
+    exit 1
+}
+$backupPath = Join-Path $root "icl.website"
+$head = if ($gitOk) { "$(git rev-parse HEAD)".Trim() } else { "" }
 if ($head -and $head -ne (ReadFile $marker)) {
-    if (-not (Test-Path (Split-Path $backupPath -Qualifier))) { exit 0 }   # E: 가 연결되면 다음 실행 때 백업
-    Robocopy $repoPath $backupPath /MIR /XD .git /NP /NFL /NDL /NJH "/LOG+:$logFile" | Out-Null
-    if ($LASTEXITCODE -lt 8) {
-        Set-Content -Path $marker -Value $head
-        Log "$backupPath 백업 완료 (커밋 $($head.Substring(0,7)): $("$(git log -1 --format=%s)".Trim()))"
+    $missing = Get-MissingSiteFile
+    if ($missing) {
+        Log "백업을 멈췄습니다: $repoPath 에 $missing 이(가) 없습니다. 백업본은 그대로 두었습니다."
+        $failed = $true
     } else {
-        Log "백업 실패 (robocopy 오류 코드 $LASTEXITCODE). E: 드라이브를 확인하세요."
+        Robocopy $repoPath $backupPath /MIR /XD .git /R:2 /W:5 /NP /NFL /NDL /NJH "/LOG+:$logFile" | Out-Null
+        if ($LASTEXITCODE -lt 8) {
+            Set-Content -Path $marker -Value $head
+            Log "$backupPath 백업 완료 (커밋 $($head.Substring(0,7)): $("$(git log -1 --format=%s)".Trim()))"
+        } else {
+            Log "백업 실패 (robocopy 오류 코드 $LASTEXITCODE). 백업 드라이브를 확인하세요."
+            $failed = $true
+        }
     }
 }
-exit 0
+
+# 3. 관리 자료(icl.admin) 백업
+$result = Backup-Admin $root
+if ($result -eq 'copied') { Log "관리 자료 백업 완료 ($(Join-Path $root 'icl.admin'))" }
+elseif ($result -ne 'same') { Log "관리 자료 백업 실패: $result"; $failed = $true }
+
+if ($failed) { exit 1 } else { exit 0 }
