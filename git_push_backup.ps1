@@ -64,6 +64,15 @@ if ($root) {
     }
 }
 
+# 5. 시약 앱 자료(icl.chemical) 백업
+if ($root -and (Test-Path -LiteralPath "$PSScriptRoot\icl_chemical.ps1")) {
+    Write-Host "시약 앱 자료를 백업하고 있습니다..."
+    try { . "$PSScriptRoot\icl_chemical.ps1"; $chem = Backup-Chemical $root } catch { $chem = @{ ok = $false; text = "$_" } }
+    Log $chem.text
+    if ($chem.ok) { Write-Host $chem.text }
+    else { Write-Host "시약 백업을 확인하세요: $($chem.text)" -ForegroundColor Yellow; $failed = $true }
+}
+
 # 콘솔에 완료 메시지 출력
 if ($failed) {
     Write-Host "마치지 못한 작업이 있습니다. 위 메시지를 확인하세요. (details: backup_log.txt)" -ForegroundColor Yellow

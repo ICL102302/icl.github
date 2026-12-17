@@ -41,7 +41,7 @@ if ($LASTEXITCODE -ne 0) {
 
 Step "1/4 새 파일 커밋하기"
 git pull --ff-only origin main
-git add -- icl_common.ps1 auto_backup.ps1 auto_backup_launcher.ps1 auto_backup.vbs install_auto_backup.ps1 install_auto_backup.bat uninstall_auto_backup.bat git_push_backup.ps1 git_push_backup.bat
+git add -- icl_common.ps1 icl_chemical.ps1 auto_backup.ps1 auto_backup_launcher.ps1 auto_backup.vbs install_auto_backup.ps1 install_auto_backup.bat uninstall_auto_backup.bat git_push_backup.ps1 git_push_backup.bat
 git diff --cached --quiet
 if ($LASTEXITCODE -ne 0) {
     git commit -m "$(Get-Date -Format 'yyMMdd') backup finds drives by folder name, icl.admin backup added"

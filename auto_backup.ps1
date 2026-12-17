@@ -2,6 +2,7 @@
 #  - 관리자 페이지(admin.html)에서 GitHub에 저장한 내용을 USB의 icl.github 로 받아오고
 #  - 마지막 백업 이후 바뀐 것이 있으면 icl.website 에 백업합니다 (git_push_backup 과 같은 방식).
 #  - 관리 자료(icl.admin)도 바뀐 파일만 백업합니다.
+#  - 시약 앱 자료를 깃허브에서 받아 icl.chemical 에 백업합니다 (icl_chemical.ps1).
 #  - 작업 스케줄러가 하루에 한 번(매일 12:00, 그 시간에 PC가 꺼져 있었으면 켜진 뒤 바로) 조용히 실행합니다.
 #    (auto_backup_launcher.ps1 이 USB를 찾아 이 파일을 실행합니다)
 #  - 드라이브를 찾는 방법은 icl_common.ps1 에 있습니다.
@@ -35,6 +36,11 @@ if ($gitOk -and $LASTEXITCODE -eq 0) {
         $base = "$(git merge-base HEAD origin/main)".Trim()
         if ($base -eq $head) {
             # 관리자 페이지에서 저장한 새 내용 → 받아오기
+            # 고친 파일이 GitHub의 새 내용과 똑같으면(새 백업 프로그램을 USB에 먼저 넣어 둔 경우) 고친 것으로 치지 않음
+            git diff --name-only HEAD 2>$null | ForEach-Object {
+                git diff --quiet origin/main -- "$_" 2>$null
+                if ($LASTEXITCODE -eq 0) { git checkout --quiet HEAD -- "$_" 2>$null }
+            }
             $dirty = @(git status --porcelain --untracked-files=no)
             if ($dirty.Count -gt 0) {
                 NoticeOnce "dirty-$remote" ("GitHub에 새 내용이 있지만 이 PC에서 고치고 있는 파일이 있어 받아오지 않았습니다. " +
@@ -80,5 +86,12 @@ if ($head -and $head -ne (ReadFile $marker)) {
 $result = Backup-Admin $root
 if ($result -eq 'copied') { Log "관리 자료 백업 완료 ($(Join-Path $root 'icl.admin'))" }
 elseif ($result -ne 'same') { Log "관리 자료 백업 실패: $result"; $failed = $true }
+
+# 4. 시약 앱 자료(icl.chemical) 백업. 실패해도 위의 홈페이지 백업에는 영향이 없음
+if (Test-Path -LiteralPath "$PSScriptRoot\icl_chemical.ps1") {
+    try { . "$PSScriptRoot\icl_chemical.ps1"; $chem = Backup-Chemical $root } catch { $chem = @{ ok = $false; text = "$_" } }
+    Log $(if ($chem.ok) { $chem.text } else { "시약 백업 확인 필요: $($chem.text)" })
+    if (-not $chem.ok) { $failed = $true }
+}
 
 if ($failed) { exit 1 } else { exit 0 }
