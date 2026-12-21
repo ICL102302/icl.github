@@ -48,6 +48,13 @@
     "degree": "B.S. Chung-Ang University, 2025",
     "email": "andy0163@cau.ac.kr",
     "photo": "Byun_Sanghun.jpg"
+   },
+   {
+    "name": "Eun Chaewon",
+    "from": "2026",
+    "degree": "B.S Chung-Ang University, 2027",
+    "email": "ecw0428@cau.ac.kr",
+    "photo": "Eun_Chaewon_2.jpg"
    }
   ]
  },
@@ -92,25 +99,18 @@
   "title": "Undergraduate Student",
   "people": [
    {
-    "name": "Jurng Hyerim",
-    "from": "2025",
-    "degree": "",
-    "email": "",
-    "photo": "Jurng_Hyerim.png"
-   },
-   {
-    "name": "Eun Chaewon",
+    "name": "Bae keunjae",
     "from": "2026",
     "degree": "",
     "email": "",
-    "photo": "Eun_Chaewon.png"
+    "photo": ""
    },
    {
-    "name": "Park Seoyoung",
+    "name": "Kim Jaeha",
     "from": "2026",
     "degree": "",
     "email": "",
-    "photo": "Park_Seoyoung.png"
+    "photo": ""
    }
   ]
  }
