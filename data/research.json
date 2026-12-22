@@ -1,17 +1,12 @@
 [
  {
   "title": "CO₂  Hydrogenation",
-  "text": "Carbon dioxide is the main greenhouse gas, but it is also an abundant, non-toxic carbon source. Our group works on carbon capture and utilization (CCU), turning CO₂ into useful chemicals instead of simply storing it. We focus on catalytic hydrogenation of CO₂ to formic acid and formate. Formic acid is a versatile C1 building block and a promising liquid carrier for hydrogen. Because free formic acid is thermodynamically hard to make, the reaction is run with a base such as an amine, which holds the product as formate. Molecular metal catalysts are very active but hard to separate and reuse. To overcome this, we anchor well-defined Ru and Ir pincer complexes within porous polymer frameworks, creating solid catalysts that keep the activity of their molecular counterparts. These solid catalysts work even at low temperature, can be filtered off and reused many times, and lose almost no metal. We also turn the CO₂-derived formate into metal formates such as calcium and potassium formate, using lime, industrial residues, minerals and biomass ash as the metal source. Building on this, we explore formate as a starting point for multi-carbon chemicals and for hydrogen storage, toward practical and sustainable CO₂ utilization.",
-  "image": "CO_Hydrogenation_3.jpg"
+  "text": "Carbon dioxide is the main greenhouse gas, but it is also an abundant, non-toxic carbon source. Our group works on carbon capture and utilization (CCU), turning CO₂ into useful chemicals instead of simply storing it. We convert CO₂ into formic acid and formate by catalytic hydrogenation. Formic acid is a versatile C1 building block and a promising liquid carrier for hydrogen. Because free formic acid is thermodynamically hard to make, the reaction is run with a base such as an amine, which holds the product as formate. To make the catalysts easy to separate and reuse, we anchor well-defined Ru and Ir pincer complexes within porous polymer frameworks, creating solid catalysts that keep the activity of their molecular counterparts. We further convert the formate into calcium and potassium formate using lime, industrial residues and biomass ash, and explore formate as a route to multi-carbon chemicals and hydrogen storage.",
+  "image": "CO_Hydrogenation_4.png"
  },
  {
-  "title": "Our Research 2",
-  "text": "TBD",
-  "image": "research_2.png"
- },
- {
-  "title": "Our Research 3",
-  "text": "TBD",
-  "image": "research_3.png"
+  "title": "CO Carbonylation",
+  "text": "Industrial off-gases from steel and petrochemical plants contain large amounts of carbon monoxide (CO). Our group uses this CO as a carbon building block through carbonylation, turning epoxides into β-lactones, which are useful starting materials for chemicals and plastics. The reaction relies on two catalysts working together, in which an aluminum- or chromium-based Lewis acid opens the epoxide ring and a cobalt carbonyl complex inserts CO. Our catalysts react selectively with CO even in CO/CO₂ mixtures, so the gas can be used without prior separation. The β-lactones are further converted into biodegradable poly(3-hydroxybutyrate) and 3-hydroxybutyrate salts, and we are scaling this process up toward a small pilot plant.",
+  "image": "Our_Research_2.jpg"
  }
 ]
