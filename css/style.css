@@ -2236,7 +2236,8 @@ body.offcanvas #fh5co-main, body.offcanvas .fh5co-nav-toggle {
   [id^="position-"] > .row::before,
   [id^="position-"] > .row::after { content: none; }
   [id^="position-"] > .row > .member-container {
-    width: auto;
+    width: auto !important;
+    max-width: none !important;
     min-width: 0;
     float: none;
     margin: 0;
