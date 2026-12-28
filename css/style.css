@@ -2289,3 +2289,6 @@ body.offcanvas #fh5co-main, body.offcanvas .fh5co-nav-toggle {
   /* Journal/Patent 단추를 메뉴 단추와 같은 줄에 */
   #fh5co-main .bbs_search.journals .bbs_left_buttons {margin-top: 1px !important;}
 }
+
+/* 교수님 사진: 어떤 사진을 올려도 같은 크기 (넘치는 부분은 잘라 냄) */
+.Professor-page .photo-section img {width: 200px !important; height: 250px !important; max-width: 100% !important; object-fit: cover; object-position: center top;}
