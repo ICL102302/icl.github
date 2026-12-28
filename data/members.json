@@ -15,6 +15,13 @@
     "degree": "B.S. Chung-Ang University, 2022",
     "email": "fkr9733@cau.ac.kr",
     "photo": "Choi_Inrack.png"
+   },
+   {
+    "name": "Kang Minji",
+    "from": "2025",
+    "degree": "B.S. Chung-Ang University, 2025",
+    "email": "annekmj@cau.ac.kr",
+    "photo": "Kang_Minji.jpeg"
    }
   ]
  },
@@ -27,13 +34,6 @@
     "degree": "B.S. Chung-Ang University, 2025",
     "email": "baekjs1114@cau.ac.kr",
     "photo": "Baek_Jiseong.jpg"
-   },
-   {
-    "name": "Kang Minji",
-    "from": "2025",
-    "degree": "B.S. Chung-Ang University, 2025",
-    "email": "annekmj@cau.ac.kr",
-    "photo": "Kang_Minji.jpeg"
    },
    {
     "name": "Kim Jeonghoon",
@@ -51,7 +51,7 @@
    },
    {
     "name": "Eun Chaewon",
-    "from": "2026",
+    "from": "2027",
     "degree": "B.S Chung-Ang University, 2027",
     "email": "ecw0428@cau.ac.kr",
     "photo": "Eun_Chaewon_2.jpg"
